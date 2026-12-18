@@ -11,7 +11,7 @@
   ];
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const CSS = `
-.cm{--bg:#fff;--fg:#1c1c1e;--mut:#6b7280;--line:#e5e7eb;--card:#f8fafc;--acc:#2563eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;color:var(--fg);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:16px}
+.cm{background:var(--bg);border-radius:16px;--bg:#fff;--fg:#1c1c1e;--mut:#6b7280;--line:#e5e7eb;--card:#f8fafc;--acc:#2563eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;color:var(--fg);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:16px}
 @media(prefers-color-scheme:dark){.cm{--bg:#111827;--fg:#f3f4f6;--mut:#9ca3af;--line:#374151;--card:#1f2937;--acc:#60a5fa}}
 .cm *{box-sizing:border-box}.cm h2{margin:0 0 4px;font-size:22px}.cm h3{margin:14px 0 6px;font-size:17px}.cm .mut{color:var(--mut);font-size:14px}
 .cm .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:12px 0}
@@ -26,7 +26,7 @@
 .cm textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--fg);font:inherit}
 .cm .live{min-height:24px;color:var(--mut);font-size:14px;font-style:italic;margin-top:8px}
 .cm .big{font-size:44px;font-weight:800}.cm .crit{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;margin:6px 0}
-.cm .notice{text-align:center;padding:28px 12px}.cm .notice .timer{color:var(--warn)}`;
+.cm mark{background:rgba(220,38,38,.28);color:inherit;border-radius:4px;padding:0 2px}.cm .chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--line);margin-right:6px}.cm .err{border-left:3px solid var(--bad);padding:4px 10px;margin:8px 0}.cm .up{border-left:3px solid var(--ok);padding:4px 10px;margin:8px 0}.cm .stat{display:flex;gap:16px;flex-wrap:wrap}.cm .stat div{flex:1 1 110px;text-align:center}.cm .stat b{display:block;font-size:22px}.cm .notice{text-align:center;padding:28px 12px}.cm .notice .timer{color:var(--warn)}`;
 
   function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   let actx;
@@ -48,22 +48,32 @@
     return s;
   }
 
-  function gradingPrompt(mockId, items) {
-    const body = items.map((it, i) => `[${i + 1}] ${it.part}\nQuestion: ${it.question}\nSpeaking time: ${it.seconds}s\nAnswer: ${it.answer || '(no answer)'}`).join('\n\n');
-    return `You are a strict but fair CEFR / Multi-level speaking examiner. Below is the transcript of a candidate's speaking test (Mock ${mockId}). It was produced by automatic speech recognition, so ignore missing punctuation and small recognition errors. Pronunciation cannot be judged from text, so do not score it.
-Timing: Part 1.1 = 30s per answer, Part 1.2 = 45s for pictures and 30s for questions, Parts 2 and 3 = 120s. A much shorter or empty answer must lower the score.
-Part 3 asks the candidate to discuss arguments for and against and give their own opinion.
+  const WEIGHT = { 'Part 1.1': 1, 'Part 1.2': 1.5, 'Part 2': 2, 'Part 3': 2 };
+  const countWords = s => (String(s).match(/[A-Za-z'’-]+/g) || []).length;
+  const norm = s => String(s).toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const expectedWords = it => Math.round(it.limit * 1.5); // ~90 so'z/daq: B1-B2 uchun minimal me'yor
+  const coverage = it => Math.min(1.5, countWords(it.answer) / expectedWords(it));
+  const levelOf = sc => sc >= 65 ? 'C1' : sc >= 51 ? 'B2' : sc >= 38 ? 'B1' : sc >= 20 ? 'A2' : 'A1 yoki javob yo\'q';
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || 0));
+
+  function gradingPrompt(partName, items) {
+    const body = items.map((it, i) => `[${i + 1}] Question: ${it.question}
+Allowed time: ${it.limit}s | Words spoken: ${countWords(it.answer)} | Expected at B1-B2 level: about ${expectedWords(it)} words
+Answer: ${it.answer || '(no answer)'}`).join('\n\n');
+    return `You are a strict, experienced CEFR / Multi-level speaking examiner in Uzbekistan. Grade ${partName} of a candidate's test. The answers are automatic speech-recognition transcripts: ignore missing punctuation, capital letters and obvious recognition glitches (homophones). Pronunciation cannot be judged from text, so do not score it.
 
 ${body}
 
-Return ONLY valid JSON, no markdown, in this exact shape:
-{"overall":{"cefr":"A2|B1|B2|C1","score75":0-75,"summary":"2 sentences in Uzbek"},
-"criteria":{"fluency":0-5,"vocabulary":0-5,"grammar":0-5,"task":0-5},
-"criteria_notes":{"fluency":"short Uzbek note","vocabulary":"...","grammar":"...","task":"..."},
-"parts":[{"part":"Part 1.1","cefr":"A2|B1|B2|C1","comment":"short Uzbek comment"}],
-"mistakes":[{"said":"exact phrase","better":"corrected phrase"}],
-"tips":["3 short tips in Uzbek"]}
-Scoring guide for score75 (approximate Multi-level scale): below 38 = A2 or lower, 38-50 = B1, 51-64 = B2, 65-75 = C1. Include one entry in "parts" for every part that appears in the transcript. Give at most 5 mistakes. Say it is an estimate.`;
+CALIBRATION (do not inflate): 0 = no answer, 1 = A1, 2 = A2, 3 = B1, 4 = B2, 5 = C1 or higher. Half points are allowed. Most real candidates are between 2 and 4. Give 4 or more only for sustained, accurate, well-developed answers with a range of complex structures and precise vocabulary. Short, repetitive or off-topic answers must score low. ${partName === 'Part 3' ? 'Part 3 requires arguments for AND against plus a personal opinion; missing parts lower "task".' : ''}
+
+ERRORS: list EVERY clear error you can find, up to 8 per answer. "said" must be copied EXACTLY from the candidate's answer (same words, same order). Never invent an error; if an answer has none, return an empty list. Types: tense, agreement, article, preposition, word order, plural, word choice, collocation, repetition, cohesion, missing words. "why" must be in Uzbek, max 14 words. Also give up to 3 "upgrades": basic phrases the candidate used and a more advanced alternative.
+
+Return ONLY valid JSON, no markdown, in exactly this shape:
+{"criteria":{"fluency":0,"vocabulary":0,"grammar":0,"task":0},
+"notes":{"fluency":"Uzbek, 1 sentence with evidence","vocabulary":"...","grammar":"...","task":"..."},
+"answers":[{"n":1,"errors":[{"type":"tense","said":"exact quote","better":"corrected","why":"Uzbek"}],"upgrades":[{"said":"basic phrase","better":"stronger phrase"}],"strength":"Uzbek, 1 short sentence"}],
+"comment":"Uzbek, 2 sentences about this part",
+"tips":["2 short practical tips in Uzbek"]}`;
   }
 
   function parseJSON(t) {
@@ -179,54 +189,139 @@ Scoring guide for score75 (approximate Multi-level scale): below 38 = A2 or lowe
           await sleep(500); if (!alive()) return;
           const answer = (rec ? (acc + fin) : ta.value).replace(/\s+/g, ' ').trim();
           const q = st.card ? 'Discuss: ' + st.card.topic + ' | FOR: ' + st.card.for.join('; ') + ' | AGAINST: ' + st.card.against.join('; ') : st.prompt.join(' ');
-          items.push({ part: st.part, question: q, seconds: Math.round((Date.now() - t0) / 1000), answer });
+          items.push({ part: st.part, question: q, seconds: Math.round((Date.now() - t0) / 1000), limit: st.speak, answer });
         } catch (e) { if (e === 0) return; throw e; }
       }
       if (!alive()) return;
       await grade(my, parts, items);
     }
 
-    async function grade(my, parts, items) {
-      wrap.innerHTML = '';
-      const box = h('div', 'box notice'); box.append(h('h2', '', 'Test tugadi'), h('p', 'mut', 'Javoblaringiz CEFR bo\'yicha baholanmoqda, bir oz kuting...'));
-      wrap.appendChild(box);
-      let res = null, raw = '';
-      try {
-        if (!opts.grade) throw new Error('Baholash funksiyasi ulanmagan');
-        raw = await opts.grade(gradingPrompt(selMock, items));
-        res = parseJSON(raw);
-      } catch (e) { if (my !== run) return; showResult(null, items, String(e && e.message || e), raw); return; }
-      if (my !== run) return;
-      if (opts.onFinish) { try { opts.onFinish({ mock: selMock, parts, items, result: res }); } catch (e) { } }
-      showResult(res, items);
+    const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+    async function callGrade(prompt) {
+      let last;
+      for (let t = 0; t < 3; t++) {
+        try { return parseJSON(await opts.grade(prompt)); }
+        catch (e) { last = e; await sleepMs(3000 * (t + 1)); }
+      }
+      throw last;
     }
 
-    function showResult(r, items, err, raw) {
+    // AI javobini tekshirish: to'qilgan xatolarni olib tashlash, bahoni qisqa javobga qarab cheklash
+    function cleanPart(r, its) {
+      const cov = its.reduce((a, it) => a + coverage(it), 0) / its.length;
+      const c = {}; ['fluency', 'vocabulary', 'grammar', 'task'].forEach(k => { c[k] = clamp((r.criteria || {})[k], 0, 5); });
+      let cap = null;
+      if (cov < 0.35) { cap = 'Javoblar juda qisqa (kutilganning 35% dan kam), shuning uchun baho cheklandi.'; c.fluency = Math.min(c.fluency, 2); c.task = Math.min(c.task, 2); c.vocabulary = Math.min(c.vocabulary, 2.5); }
+      else if (cov < 0.6) { cap = 'Javoblar kutilganidan qisqa, shuning uchun baho cheklandi.'; c.fluency = Math.min(c.fluency, 3); c.task = Math.min(c.task, 3.5); }
+      let dropped = 0;
+      const answers = its.map((it, i) => {
+        const a = ((r.answers || []).find(x => Number(x.n) === i + 1)) || {};
+        const na = norm(it.answer);
+        const errors = (a.errors || []).filter(e => {
+          const ok = e && e.said && e.better && na.includes(norm(e.said)) && norm(e.said) !== norm(e.better);
+          if (!ok) dropped++; return ok;
+        });
+        const upgrades = (a.upgrades || []).filter(u => u && u.said && u.better && na.includes(norm(u.said)));
+        return { item: it, errors, upgrades, strength: a.strength || '' };
+      });
+      const score = Math.round((c.fluency + c.vocabulary + c.grammar + c.task) / 20 * 75);
+      return { crit: c, notes: r.notes || {}, answers, comment: r.comment || '', tips: r.tips || [], cov, cap, score, dropped };
+    }
+    function emptyPart(its) {
+      return { crit: { fluency: 0, vocabulary: 0, grammar: 0, task: 0 }, notes: {}, answers: its.map(it => ({ item: it, errors: [], upgrades: [], strength: '' })), comment: 'Bu qismda javob yozib olinmadi.', tips: [], cov: 0, cap: null, score: 0, dropped: 0 };
+    }
+
+    async function grade(my, parts, items) {
+      wrap.innerHTML = '';
+      const box = h('div', 'box notice'); const prog = h('p', 'mut', '');
+      box.append(h('h2', '', 'Test tugadi'), h('p', 'mut', 'Javoblaringiz CEFR bo\'yicha baholanmoqda. Har bir qism alohida tekshiriladi, bir daqiqacha kuting...'), prog);
+      wrap.appendChild(box);
+      const groups = {}; items.forEach(it => (groups[it.part] = groups[it.part] || []).push(it));
+      const names = Object.keys(groups), results = [];
+      if (!opts.grade) { showFail(items, 'Baholash funksiyasi ulanmagan'); return; }
+      for (let k = 0; k < names.length; k++) {
+        const nm = names[k], its = groups[nm];
+        prog.textContent = nm + ' baholanmoqda (' + (k + 1) + '/' + names.length + ')...';
+        try {
+          const part = its.every(i => !i.answer) ? emptyPart(its) : cleanPart(await callGrade(gradingPrompt(nm, its)), its);
+          part.name = nm; results.push(part);
+        } catch (e) { if (my !== run) return; showFail(items, String(e && e.message || e)); return; }
+        if (my !== run) return;
+      }
+      let wsum = 0, ssum = 0; const crit = { fluency: 0, vocabulary: 0, grammar: 0, task: 0 };
+      results.forEach(p => { const w = WEIGHT[p.name] || 1; wsum += w; ssum += w * p.score; Object.keys(crit).forEach(k => crit[k] += w * p.crit[k]); });
+      Object.keys(crit).forEach(k => crit[k] = Math.round(crit[k] / wsum * 10) / 10);
+      const overall = { score75: Math.round(ssum / wsum), crit };
+      overall.cefr = levelOf(overall.score75);
+      if (opts.onFinish) { try { opts.onFinish({ mock: selMock, parts, items, overall, results }); } catch (e) { } }
+      showResult(overall, results);
+    }
+
+    function showFail(items, err) {
       wrap.innerHTML = '';
       wrap.appendChild(h('h2', '', 'Natija · Test ' + selMock));
-      if (!r) {
-        const b = h('div', 'box'); b.append(h('p', '', 'Baholab bo\'lmadi: ' + err), h('p', 'mut', 'AI band bo\'lishi mumkin. Javoblaringiz pastda saqlangan, bir ozdan keyin qayta urinib ko\'ring.'));
-        if (raw) b.appendChild(h('pre', 'mut', raw.slice(0, 600)));
-        wrap.appendChild(b);
-      } else {
-        const o = r.overall || {}; const b = h('div', 'box');
-        b.append(h('div', 'big', (o.cefr || '?') + ' · ' + (o.score75 != null ? o.score75 + '/75' : '')), h('p', '', o.summary || ''));
-        const names = { fluency: 'Fluency', vocabulary: 'Vocabulary', grammar: 'Grammar', task: 'Task achievement' };
-        Object.keys(names).forEach(k => {
-          const v = (r.criteria || {})[k]; if (v == null) return;
-          const row = h('div', 'crit'); row.appendChild(h('div', '', names[k]));
-          const bar = h('div', 'bar'), fl = h('i'); fl.style.width = (v / 5 * 100) + '%'; bar.appendChild(fl); row.append(bar, h('div', '', v + '/5'));
-          b.appendChild(row); const nt = (r.criteria_notes || {})[k]; if (nt) b.appendChild(h('div', 'mut', nt));
+      const b = h('div', 'box'); b.append(h('p', '', 'Baholab bo\'lmadi: ' + err), h('p', 'mut', 'AI band bo\'lishi mumkin. Javoblaringiz pastda saqlangan, bir ozdan keyin qayta urinib ko\'ring.'));
+      wrap.appendChild(b);
+      const tr = h('div', 'box'); tr.appendChild(h('h3', '', 'Sizning javoblaringiz'));
+      items.forEach(it => tr.append(h('div', 'mut', it.part + ' · ' + it.question.slice(0, 140)), h('p', '', it.answer || '(javob yo\'q)')));
+      wrap.appendChild(tr);
+      const row = h('div', 'row'); const again = h('button', 'pri', 'Boshqa test'); again.onclick = menu; row.appendChild(again); wrap.appendChild(row);
+    }
+
+    function marked(text, errors) {
+      const p = h('p'); const low = text.toLowerCase(); const spans = [];
+      errors.forEach(e => { const i = low.indexOf(String(e.said).toLowerCase()); if (i >= 0) spans.push([i, i + e.said.length]); });
+      spans.sort((a, b) => a[0] - b[0]);
+      let pos = 0;
+      spans.forEach(([a, b]) => { if (a < pos) return; if (a > pos) p.appendChild(document.createTextNode(text.slice(pos, a))); p.appendChild(h('mark', '', text.slice(a, b))); pos = b; });
+      p.appendChild(document.createTextNode(text.slice(pos)));
+      return p;
+    }
+
+    function showResult(o, results) {
+      wrap.innerHTML = '';
+      wrap.appendChild(h('h2', '', 'Natija · Test ' + selMock));
+      const top = h('div', 'box');
+      top.append(h('div', 'big', o.cefr + ' · ' + o.score75 + '/75'),
+        h('div', 'mut', 'Taxminiy Multi-level ball: B1 38–50, B2 51–64, C1 65–75'));
+      const names = { fluency: 'Fluency', vocabulary: 'Vocabulary', grammar: 'Grammar', task: 'Task achievement' };
+      Object.keys(names).forEach(k => {
+        const row = h('div', 'crit'); row.appendChild(h('div', '', names[k]));
+        const bar = h('div', 'bar'), fl = h('i'); fl.style.width = (o.crit[k] / 5 * 100) + '%'; bar.appendChild(fl);
+        row.append(bar, h('div', '', o.crit[k] + '/5')); top.appendChild(row);
+      });
+      const all = results.flatMap(p => p.answers.flatMap(a => a.errors));
+      const words = results.reduce((a, p) => a + p.answers.reduce((x, y) => x + countWords(y.item.answer), 0), 0);
+      const types = {}; all.forEach(e => { const t = String(e.type || 'other').toLowerCase(); types[t] = (types[t] || 0) + 1; });
+      const stat = h('div', 'stat'); [['Jami so\'z', words], ['Topilgan xato', all.length], ['100 so\'zga xato', words ? Math.round(all.length / words * 1000) / 10 : 0]].forEach(([l, v]) => { const d = h('div'); d.append(h('b', '', String(v)), h('span', 'mut', l)); stat.appendChild(d); });
+      top.appendChild(stat);
+      const tl = Object.entries(types).sort((a, b) => b[1] - a[1]).map(([t, n]) => t + ' ×' + n).join(' · ');
+      if (tl) top.appendChild(h('p', 'mut', 'Xato turlari: ' + tl));
+      wrap.appendChild(top);
+
+      results.forEach(p => {
+        const b = h('div', 'box');
+        b.append(h('h3', '', p.name + ' — ' + levelOf(p.score) + ' (' + p.score + '/75)'));
+        if (p.comment) b.appendChild(h('p', '', p.comment));
+        if (p.cap) b.appendChild(h('p', 'mut', '⚠ ' + p.cap));
+        Object.keys(names).forEach(k => { if (p.notes[k]) b.appendChild(h('div', 'mut', names[k] + ' ' + p.crit[k] + '/5: ' + p.notes[k])); });
+        p.answers.forEach((a, i) => {
+          const it = a.item;
+          b.appendChild(h('h3', '', 'Savol ' + (i + 1)));
+          b.appendChild(h('div', 'mut', it.question.slice(0, 200)));
+          b.appendChild(h('div', 'mut', 'So\'z: ' + countWords(it.answer) + ' (kutilgan ≈ ' + expectedWords(it) + ') · vaqt: ' + it.limit + ' s'));
+          if (!it.answer) { b.appendChild(h('p', '', '(javob yo\'q)')); return; }
+          b.appendChild(marked(it.answer, a.errors));
+          if (a.strength) b.appendChild(h('div', 'up', '✓ ' + a.strength));
+          a.errors.forEach(e => { const d = h('div', 'err'); d.append(h('span', 'chip', e.type || 'xato'), document.createTextNode('✗ ' + e.said + '  →  ✓ ' + e.better)); if (e.why) d.appendChild(h('div', 'mut', e.why)); b.appendChild(d); });
+          if (!a.errors.length) b.appendChild(h('div', 'mut', 'Aniq grammatik xato topilmadi.'));
+          a.upgrades.forEach(u => b.appendChild(h('div', 'up', '↑ ' + u.said + '  →  ' + u.better)));
         });
         wrap.appendChild(b);
-        if ((r.parts || []).length) { const pb = h('div', 'box'); pb.appendChild(h('h3', '', 'Qismlar bo\'yicha')); r.parts.forEach(p => pb.appendChild(h('p', '', p.part + ' — ' + p.cefr + '. ' + (p.comment || '')))); wrap.appendChild(pb); }
-        if ((r.mistakes || []).length) { const mb = h('div', 'box'); mb.appendChild(h('h3', '', 'Xatolar')); r.mistakes.forEach(m => mb.appendChild(h('p', '', '✗ ' + m.said + '  →  ✓ ' + m.better))); wrap.appendChild(mb); }
-        if ((r.tips || []).length) { const tb = h('div', 'box'); tb.appendChild(h('h3', '', 'Maslahatlar')); r.tips.forEach(t => tb.appendChild(h('p', '', '• ' + t))); wrap.appendChild(tb); }
-        wrap.appendChild(h('p', 'mut', 'Bu AI taxmini baho. Talaffuz matndan baholanmaydi va rasmiy imtihon natijasi emas.'));
-      }
-      const tr = h('div', 'box'); tr.appendChild(h('h3', '', 'Sizning javoblaringiz'));
-      items.forEach(it => { tr.append(h('div', 'mut', it.part + ' · ' + it.question.slice(0, 140)), h('p', '', it.answer || '(javob yo\'q)')); });
-      wrap.appendChild(tr);
+      });
+      const tips = []; results.forEach(p => (p.tips || []).forEach(t => { if (tips.length < 6 && !tips.includes(t)) tips.push(t); }));
+      if (tips.length) { const tb = h('div', 'box'); tb.appendChild(h('h3', '', 'Maslahatlar')); tips.forEach(t => tb.appendChild(h('p', '', '• ' + t))); wrap.appendChild(tb); }
+      wrap.appendChild(h('p', 'mut', 'Bu AI taxmini baho. Talaffuz matndan baholanmaydi, ovozni matnga o\'girish ham xato qilishi mumkin. Rasmiy imtihon natijasi emas.'));
       const row = h('div', 'row'); const again = h('button', 'pri', 'Boshqa test'); again.onclick = menu; row.appendChild(again); wrap.appendChild(row);
     }
     menu();
