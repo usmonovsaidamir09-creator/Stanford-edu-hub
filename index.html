@@ -90,6 +90,7 @@ async function record(){
 function stop(){if(rec?.state==='recording')rec.stop();recog?.stop();const b=$('#recb');if(b)b.textContent='Ovoz yozish'}
 
 async function ai(prompt){
+ if(get('token','')){try{const r=await fetch(SB+'/functions/v1/speaking-ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+get('token','')},body:JSON.stringify({mode:'grade',level:'',messages:[{role:'user',text:prompt}]})});if(r.ok)return (await r.json()).reply}catch{}}
  const k=get('gem','');if(!k)return null;
  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
   const d=await r.json();return d.candidates[0].content.parts.map(p=>p.text).join('')}catch{return 'AI javob bermadi. API kalit va internetni tekshiring.'}
@@ -118,7 +119,7 @@ const pages={
 view.innerHTML=box('Yuklanmoqda…');let p,err='';try{[p]=await api('hub_profiles?select=*&id=eq.'+encodeURIComponent(me.id))}catch(e){err=e.message}if(tab!=='Profil')return;
 const m=me.user_metadata||{},pic=(p&&p.avatar&&p.avatar.startsWith('data:image/'))?p.avatar:web(m.avatar_url),nm=(p&&p.display_name)||m.full_name||m.name||me.email,on=p&&new Date(p.premium_until)>new Date();
 window.newAv=undefined;
-view.innerHTML=box(`${pic?`<img id="av" class="avatar" src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:'<img id="av" class="avatar" alt="" hidden>'}<h3>${esc(nm)}</h3><p>${esc(me.email)}<br>Rol: ${isAdmin()?'Admin':'Foydalanuvchi'}<br>Premium: ${on?new Date(p.premium_until).toLocaleDateString()+' gacha':'yo‘q'}<br>Kirishlar: ${p?+p.visits:0}<br>Lug‘atdagi so‘zlar: ${get('vocab',[]).length}</p>${err?`<p>Xato: ${esc(err)}</p>`:''}`)+box(`<h3>Profilni tahrirlash</h3><label>Ism<input id="pn" maxlength="40" value="${esc(nm)}"></label><label>Rasm<input id="pf" type="file" accept="image/*"></label><div class="row">${btn('psave','Saqlash','main')}${btn('prm','Rasmni olib tashlash')}</div><p id="pmsg"></p>`)+box(btn('auth','Chiqish'))},
+view.innerHTML=box(`${pic?`<img id="av" class="avatar" src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:'<img id="av" class="avatar" alt="" hidden>'}<h3>${esc(nm)}</h3><p>${esc(me.email)}<br>Rol: ${isAdmin()?'Admin':'Foydalanuvchi'}<br>Premium: ${on?new Date(p.premium_until).toLocaleDateString()+' gacha':'yo‘q'}<br>Kirishlar: ${p?+p.visits:0}<br>Lug‘atdagi so‘zlar: ${get('vocab',[]).length}</p>${err?`<p>Xato: ${esc(err)}</p>`:''}`)+box(`<h3>Profilni tahrirlash</h3><label>Ism<input id="pn" maxlength="40" value="${esc(nm)}"></label><label>Rasm<input id="pf" type="file" accept="image/*"></label><div class="row">${btn('psave','Saqlash','main')}${btn('prm','Rasmni olib tashlash')}</div><p id="pmsg"></p>`)+box(`<div class="row">${btn('switchacc','Boshqa akkauntga o‘tish')}${btn('logout','Chiqish')}</div>`)},
 'Speaking':()=>box(`<select id="part">${Object.keys(Q).map(k=>`<option>${k}</option>`).join('')}</select>${btn('next','Yangi savol','main')}<p class="q" id="q">“Yangi savol” tugmasini bosing.</p><div class="big" id="time">0:00</div><div class="row">${btn('t60','Tayyorlanish 1 daqiqa')}${btn('t120','Gapirish 2 daqiqa')}<button id="recb" data-a="rec">Ovoz yozish</button></div><audio id="audio" controls hidden></audio><textarea id="text" rows="5" placeholder="Javob matni (Chrome’da ovozdan avtomatik yoziladi)"></textarea>${btn('grade','Baholash','main')}<p id="out" class="q" style="font-size:1rem"></p>`)+box(`<b>Foydali iboralar</b> (bossangiz lug‘atga qo‘shiladi)<div class="row">${PHRASES.map(p=>`<button data-a="phrase">${p}</button>`).join('')}</div>`),
 'AI Trainer':()=>box(`<select id="level">${Object.keys(LEVELS).map(k=>`<option>${k}</option>`).join('')}</select>${btn('start','Suhbatni boshlash','main')}<div id="chat"></div><textarea id="text" placeholder="Javobingizni inglizcha yozing"></textarea><div class="row"><button id="recb" data-a="rec">Ovoz yozish</button>${btn('send','Yuborish','main')}</div><audio id="audio" controls hidden></audio>`),
 'Jonli xona':()=>box(`<p>Jitsi Meet xonasi yangi oynada ochiladi. Kamerani o‘chirib, faqat ovoz bilan ham qatnashish mumkin. Xonani ochuvchidan Jitsi akkaunti so‘ralishi mumkin.</p><input id="room" value="lobby" aria-label="Xona nomi">${btn('join','Xonaga kirish','main')}`),
@@ -126,10 +127,10 @@ view.innerHTML=box(`${pic?`<img id="av" class="avatar" src="${esc(pic)}" alt="" 
 'Media':async()=>{view.innerHTML=box('Yuklanmoqda…');const list=[...await db('hub_media'),...await db('media_items')];if(tab!=='Media')return;view.innerHTML=list.length?list.map(m=>{const u=web(m.url||m.media_url||m.link||m.video_url);return box(`<b>${esc(m.title||m.name||'Nomsiz')}</b><br>${esc(m.type||m.category||'')} ${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Ochish</a>`:''}`)}).join(''):box('Katalog hozircha bo‘sh. Sozlamalar bo‘limidan media qo‘shing.')},
 'Lug‘at':()=>box(`<input id="w" placeholder="Yangi so‘z va tarjimasi">${btn('add','Saqlash','main')}`)+get('vocab',[]).map((w,i)=>box(`<b>${esc(w)}</b><div class="row"><button data-a="say" data-i="${i}">Eshitish</button><button data-a="del" data-i="${i}">O‘chirish</button></div>`)).join(''),
 'Premium':()=>[['1 oy','14 999'],['3 oy','29 999'],['6 oy','59 999'],['12 oy','99 999']].map(([m,p])=>box(`<b>${m}</b><div class="big">${p} so‘m</div>`)).join('')+box('To‘lov va Premium boshqaruvi hali ulanmagan.'),
-'Sozlamalar':()=>box(`<input id="nq" placeholder="Yangi savol (inglizcha)">${btn('quest','Savol qo‘shish')}<input id="lu" placeholder="Logotip rasmi URL">${btn('logo','Logotipni almashtirish')}<input id="mu" placeholder="Fon musiqasi audio URL">${btn('mus','Musiqani saqlash')}<input id="gk" type="password" placeholder="Gemini API kalit (ixtiyoriy)">${btn('gem','Kalitni saqlash')}`)
+'Sozlamalar':()=>box(`<h3>Logotip</h3><p>Rasm faylini kompyuteringizdan tanlang. Hamma foydalanuvchida almashadi.</p><input id="lf" type="file" accept="image/*">${btn('logofile','Logotipni yuklash','main')}`)+box(`<h3>Fon musiqasi</h3><p>Audio fayl (mp3, m4a…, 50 MB gacha).</p><input id="mf" type="file" accept="audio/*"><div class="row">${btn('musfile','Musiqani yuklash','main')}${btn('musdel','Musiqani o‘chirish')}</div>`)+box(`<h3>Yangi savol (shu qurilmada)</h3><input id="nq" placeholder="Yangi savol (inglizcha)">${btn('quest','Savol qo‘shish')}`)
 };
 let tab='Bosh sahifa';
-function show(t){tab=t;stop();clearInterval(tick);const n=$('#nav'),keys=['Bosh sahifa',...Object.keys(pages).filter(k=>k!=='Bosh sahifa'&&k!=='Admin'&&k!=='Profil')],cor=$('#corner'),ck=['Profil',...(isAdmin()?['Admin']:[])];
+function show(t){tab=t;stop();clearInterval(tick);const n=$('#nav'),keys=['Bosh sahifa',...Object.keys(pages).filter(k=>k!=='Bosh sahifa'&&k!=='Admin'&&k!=='Profil'&&(k!=='Sozlamalar'||isAdmin()))],cor=$('#corner'),ck=['Profil',...(isAdmin()?['Admin']:[])];
 if(cor.children.length!==ck.length)cor.innerHTML=ck.map(k=>`<button data-tab="${k}">${k}</button>`).join('');
 cor.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
 if(n.children.length!==keys.length+1)n.innerHTML='<span id="pill"></span>'+keys.map(k=>`<button data-tab="${k}">${k}</button>`).join('');
@@ -167,8 +168,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 if(get('logo',''))$('#logo').src=get('logo','');
 
-let ac,song,playing=false,loop;
-$('#music').onclick=e=>{playing=!playing;e.target.classList.toggle('on',playing);const u=get('song','');
+let ac,song,playing=false,loop,SONG='';
+$('#music').onclick=e=>{playing=!playing;e.target.classList.toggle('on',playing);const u=SONG||get('song','');
  if(u){song=song||Object.assign(new Audio(u),{loop:true});playing?song.play():song.pause();return}
  clearInterval(loop);if(!playing){ac.suspend();return}ac=ac||new AudioContext();ac.resume();
  const f=()=>pick([[262,330,392],[220,262,330],[175,220,262]]).forEach(h=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+1.5);g.gain.linearRampToValueAtTime(0,t+5);o.connect(g).connect(ac.destination);o.start();o.stop(t+5)});f();loop=setInterval(f,4000)};
@@ -179,7 +180,7 @@ $('#music').onclick=e=>{playing=!playing;e.target.classList.toggle('on',playing)
  const b=$('#login'),t=get('token','');let user;
  if(t)try{const r=await fetch(SB+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+t}});if(r.ok)user=await r.json()}catch{}
  if(user){me=user;try{await api('rpc/hub_ping','POST',{})}catch{}show(tab)}
- if(user)b.textContent='Chiqish ('+(user.email||'').split('@')[0]+')';
+ if(user)b.style.display='none';
  b.onclick=()=>{if(user){set('token','');location.reload()}else location.href=SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)};
 })();
 
@@ -203,13 +204,18 @@ function wave(ms){const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==
 requestAnimationFrame(wave);
 const TG='';
 let actx,talking=false,sr,M,AL;
-let nb;
+let nb,mst;
 function kbSound(down){actx=actx||new AudioContext();actx.resume();const t=actx.currentTime,r=Math.random();
-nb=nb||(()=>{const n=actx.createBuffer(1,actx.sampleRate*.06,actx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);return n})();
-const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=nb;f.type='bandpass';f.frequency.value=(down?2300:3400)+r*500;f.Q.value=1.1;
-g.gain.setValueAtTime(down?.55:.25,t);g.gain.exponentialRampToValueAtTime(.001,t+(down?.05:.035));s.connect(f).connect(g).connect(actx.destination);s.start(t);
-const o=actx.createOscillator(),h=actx.createGain();o.type='sine';o.frequency.setValueAtTime(down?190+r*30:260,t);o.frequency.exponentialRampToValueAtTime(down?70:140,t+.05);
-h.gain.setValueAtTime(down?.28:.1,t);h.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(h).connect(actx.destination);o.start(t);o.stop(t+.07)}
+if(!mst){mst=actx.createGain();mst.gain.value=1.6;const c=actx.createDynamicsCompressor();mst.connect(c).connect(actx.destination);
+ nb=actx.createBuffer(1,actx.sampleRate*.1,actx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.5)}
+const noise=(type,f,q,vol,dur)=>{const s=actx.createBufferSource(),fl=actx.createBiquadFilter(),g=actx.createGain();s.buffer=nb;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(mst);s.start(t);s.stop(t+dur+.02)};
+// "klik": qisqa yuqori chastotali zarba, "tok": pastroq korpus ovozi
+if(down){noise('highpass',3200+r*800,.7,.7,.014);noise('bandpass',420+r*90,.8,.9,.06)}
+else{noise('highpass',5200,.7,.3,.009);noise('bandpass',620,.8,.3,.035)}
+const o=actx.createOscillator(),h=actx.createGain();o.type='sine';o.frequency.setValueAtTime(down?170+r*30:240,t);o.frequency.exponentialRampToValueAtTime(down?60:120,t+.06);
+h.gain.setValueAtTime(down?.55:.15,t);h.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(h).connect(mst);o.start(t);o.stop(t+.08)}
+document.addEventListener('keydown',e=>{if(!e.repeat&&/INPUT|TEXTAREA/.test(e.target.tagName)&&e.key.length<=10)kbSound(true)});
+document.addEventListener('keyup',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.key.length<=10)kbSound(false)});
 let kdown=false;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.btn,summary');kdown=!!b;if(!b)return;kbSound(true);
 if(b.closest('#car'))return;const r=b.getBoundingClientRect(),z=Math.max(r.width,r.height)*2,i=document.createElement('i');i.className='rip';Object.assign(i.style,{width:z+'px',height:z+'px',left:(e.clientX-r.left-z/2)+'px',top:(e.clientY-r.top-z/2)+'px'});b.appendChild(i);setTimeout(()=>i.remove(),650)});
@@ -218,9 +224,16 @@ if(b.closest('#car'))return;const r=b.getBoundingClientRect(),z=Math.max(r.width
 
 function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const c=document.createElement('canvas'),z=256,k=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,z,z);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>no(Error('Rasm o‘qilmadi'));im.src=u})}
 document.addEventListener('change',async e=>{if(e.target.id!=='pf'||!e.target.files[0])return;try{window.newAv=await shrink(e.target.files[0]);const a=$('#av');a.src=window.newAv;a.hidden=false;$('#pmsg').textContent='Rasm tanlandi. Saqlash tugmasini bosing.'}catch(x){$('#pmsg').textContent=x.message}});
+act.logout=()=>{set('token','');location.reload()};
+act.switchacc=()=>{set('token','');location.href=SB+'/auth/v1/authorize?provider=google&prompt=select_account&redirect_to='+encodeURIComponent(location.origin+location.pathname)};
 act.prm=()=>{window.newAv='';const a=$('#av');a.hidden=true;$('#pmsg').textContent='Rasm olib tashlanadi. Saqlash tugmasini bosing.'};
 act.pmsgdummy=()=>{};
 act.psave=async b=>{const name=$('#pn').value.trim();b.disabled=true;try{await api('rpc/hub_set_profile','POST',{p_name:name,p_avatar:window.newAv===undefined?null:window.newAv});show('Profil')}catch(e){$('#pmsg').textContent='Xato: '+e.message+'. profile.sql ishga tushirilganini tekshiring.';b.disabled=false}};
+
+async function setSetting(key,value){const r=await api('hub_settings?key=eq.'+key,'PATCH',{value});if(!r.length)await api('hub_settings','POST',{key,value})}
+act.logofile=async b=>{const f=$('#lf').files[0];if(!f)return alert('Avval rasm tanlang');b.disabled=true;try{const d=await shrink(f);await setSetting('logo',d);$('#logo').src=d;alert('Logotip almashdi')}catch(e){alert(e.message+'. settings.sql ishga tushirilganini tekshiring.')}b.disabled=false};
+act.musfile=async b=>{const f=$('#mf').files[0];if(!f)return alert('Avval audio fayl tanlang');if(f.size>50*1048576)return alert('Fayl 50 MB dan katta');b.disabled=true;b.textContent='Yuklanmoqda…';try{const name='music-'+Date.now()+'.'+(f.name.split('.').pop().replace(/\W/g,'').toLowerCase()||'mp3'),r=await fetch(SB+'/storage/v1/object/hub-media/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+get('token',''),'Content-Type':f.type||'audio/mpeg'},body:f});if(!r.ok)throw Error((await r.json().catch(()=>({}))).message||r.status);const url=SB+'/storage/v1/object/public/hub-media/'+name;await setSetting('music',url);SONG=url;if(song){song.pause();song=null}playing=false;$('#music').classList.remove('on');alert('Musiqa saqlandi. "Musiqa" tugmasini bosib eshiting.')}catch(e){alert(e.message)}b.disabled=false;b.textContent='Musiqani yuklash'};
+act.musdel=async()=>{try{await setSetting('music','');SONG='';if(song){song.pause();song=null}playing=false;$('#music').classList.remove('on');alert('Musiqa o‘chirildi')}catch(e){alert(e.message)}};
 
 const crown='<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px" fill="#ffcc33"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></svg>';
 act.buy=b=>{if(!TG)return alert('Telegram manzili hali kiritilmagan.');window.open('https://t.me/'+TG+'?text='+encodeURIComponent('Salom! Premium olmoqchiman: '+(b.dataset.m||'')+(me?' ('+me.email+')':'')),'_blank','noopener')};
@@ -231,12 +244,18 @@ pages.Media=async()=>{view.innerHTML=box('Yuklanmoqda…');const list=[...await 
 act.media=async b=>{const title=$('#title').value.trim(),f=$('#file').files[0];let url=web($('#url').value.trim());if(!title||(!url&&!f))return alert('Nom yozing va fayl tanlang yoki havola kiriting');if(f&&f.size>50*1048576)return alert('Fayl 50 MB dan katta. Havola kiriting.');b.disabled=true;b.textContent='Yuklanmoqda…';try{if(f){const name=Date.now()+'.'+f.name.split('.').pop().replace(/\W/g,'').toLowerCase(),r=await fetch(SB+'/storage/v1/object/hub-media/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+get('token',''),'Content-Type':f.type},body:f});if(!r.ok)throw Error((await r.json()).message);url=SB+'/storage/v1/object/public/hub-media/'+name}await api('hub_media','POST',{title,url,type:$('#kind').value});admin()}catch(e){alert(e.message);b.disabled=false;b.textContent='Qo‘shish'}};
 
 const oldShow=show;show=function(t){talking=false;sr?.abort();speechSynthesis.cancel();M=AL=null;oldShow(t)};
-pages['AI Trainer']=()=>box(`<select id="level">${Object.keys(LEVELS).map(k=>`<option>${k}</option>`).join('')}</select><p>Gapiring, trainer ovoz bilan javob beradi.</p><div class="row">${btn('talk','Suhbatni boshlash','main')}${btn('hush','To‘xtatish')}</div><p class="q" id="status"></p><div id="chat"></div>`);
-function reply(t){say2('Trainer',t);q=t;const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;u.onend=listen;speechSynthesis.cancel();speechSynthesis.speak(u);window.utter=u;$('#status').textContent='Trainer gapiryapti…'}
+const MODES=['IELTS Part 1','IELTS Part 2','IELTS Part 3','CEFR Part 1.1','CEFR Part 1.2','CEFR Part 2','CEFR Part 3','Erkin suhbat'];
+let hist=[],aimode='',ailevel='';
+pages['AI Trainer']=()=>box(`<h3>AI Speaking Trainer</h3><select id="mode">${MODES.map(k=>`<option>${k}</option>`).join('')}</select><select id="level">${Object.keys(LEVELS).map(k=>`<option>${k}</option>`).join('')}</select><p>“Suhbatni boshlash”ni bosing va gapiring: trainer ovoz bilan javob beradi. Mikrofon ishlamasa, pastga yozing.</p><div class="row">${btn('talk','Suhbatni boshlash','main')}${btn('hush','To‘xtatish')}</div><p class="q" id="status"></p><div id="chat"></div><textarea id="atx" rows="2" placeholder="Yoki shu yerga inglizcha yozing"></textarea>${btn('asend','Yuborish','main')}`);
+async function aiTurn(text){hist.push({role:'user',text});let d={};try{const r=await fetch(SB+'/functions/v1/speaking-ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+get('token','')},body:JSON.stringify({mode:aimode,level:ailevel,messages:hist.slice(-16)})});d=await r.json().catch(()=>({}));
+ if(r.status===404)throw Error('AI server hali ulanmagan');if(r.status===401)throw Error('Qayta kiring (Google orqali)');if(!r.ok||!d.reply)throw Error(d.error||('Xato '+r.status));hist.push({role:'model',text:d.reply});return d.reply}catch(e){hist.pop();throw e}}
+const fail=e=>{talking=false;const s=$('#status');if(s)s.textContent='Xato: '+e.message};
+function reply(t){say2('Trainer',t);q=t;const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;u.onend=listen;speechSynthesis.cancel();speechSynthesis.speak(u);window.utter=u;$('#status').textContent=talking?'Trainer gapiryapti…':''}
 function listen(){if(!talking||tab!=='AI Trainer')return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;let heard='';sr=new R();sr.lang='en-US';sr.onresult=e=>heard=e.results[0][0].transcript;
 sr.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted'){talking=false;$('#status').textContent='Mikrofon xatosi: '+e.error}};
-sr.onend=async()=>{if(!talking)return;if(!heard)return listen();say2('Siz',heard);$('#status').textContent='O‘ylayapti…';const l=$('#level').value,r=await ai(`You are a friendly spoken English tutor for a ${l} learner. You said: ${q}\nThey said: ${heard}\nReply in at most 3 short sentences, gently correct one mistake, then ask one question. No markdown.`);if(talking)reply(r||'Thanks! '+pick(LEVELS[l]))};sr.start();$('#status').textContent='Sizni eshityapman…'}
-act.talk=()=>{if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return alert('Ovozli suhbat uchun Chrome yoki Edge kerak.');sr?.abort();talking=true;$('#chat').innerHTML='';reply('Hello! '+pick(LEVELS[$('#level').value]))};
+sr.onend=async()=>{if(!talking)return;if(!heard)return listen();say2('Siz',heard);$('#status').textContent='O‘ylayapti…';try{const r=await aiTurn(heard);if(talking)reply(r)}catch(e){fail(e)}};sr.start();$('#status').textContent='Sizni eshityapman…'}
+act.talk=async()=>{if(!me)return alert('AI trainer uchun avval Google orqali kiring.');sr?.abort();hist=[];aimode=$('#mode').value;ailevel=$('#level').value;$('#chat').innerHTML='';talking=!!(window.SpeechRecognition||window.webkitSpeechRecognition);$('#status').textContent='Trainer tayyorlanyapti…';try{reply(await aiTurn('Begin the session.'))}catch(e){fail(e)}};
+act.asend=async()=>{const t=$('#atx').value.trim();if(!t)return;if(!me)return alert('AI trainer uchun avval Google orqali kiring.');if(!hist.length){aimode=$('#mode').value;ailevel=$('#level').value}sr?.abort();speechSynthesis.cancel();$('#atx').value='';say2('Siz',t);$('#status').textContent='O‘ylayapti…';try{reply(await aiTurn(t))}catch(e){fail(e)}};
 act.hush=()=>{talking=false;sr?.abort();speechSynthesis.cancel();$('#status').textContent='Suhbat to‘xtatildi.'};
 
 pages['O‘yinlar']=()=>box(`<h3>Mafia</h3><p>Bitta telefon qo‘ldan qo‘lga o‘tadi. Har qatorga bitta ism yozing (kamida 4).</p><textarea id="names" rows="6">Ali\nVali\nMadina\nAziza\nSardor\nLola</textarea>${btn('mstart','Mafia o‘ynash','main')}`)+box(`<h3>Alias / Taboo</h3><p>Ikki jamoa. Taqiqlangan so‘zlarni aytmasdan tushuntiring. Birinchi 20 ball yutadi.</p>${btn('astart','Alias o‘ynash','main')}`);
@@ -257,5 +276,6 @@ act.astart=()=>{AL={score:[0,0],team:0};turn()};
 function turn(){screen(`${AL.team+1}-jamoa navbati`,`Hisob: ${AL.score[0]} : ${AL.score[1]}`,[['Boshlash',()=>{AL.end=Date.now()+60000;card();const run=AL;setTimeout(()=>{if(AL!==run)return;AL.team^=1;turn()},60000)}]])}
 function card(){const [w,f]=pick(CARD),next=d=>{if(Date.now()>=AL.end)return;AL.score[AL.team]+=d;if(AL.score[AL.team]>=20)return screen(`${AL.team+1}-jamoa yutdi!`,`${AL.score[0]} : ${AL.score[1]}`,[['Yangi o‘yin',()=>show('O‘yinlar')]]);card()};
 screen(w,'Aytmang: '+f.replace(/,/g,', ')+`\nBall: ${AL.score[AL.team]}`,[['Topildi +1',()=>next(1)],['O‘tkazish −1',()=>next(-1)]]);view.firstChild.insertAdjacentHTML('beforeend','<div class="big" id="time"></div>');timer(Math.ceil((AL.end-Date.now())/1000))}
+(async()=>{const r=await db('hub_settings');r.forEach(x=>{if(x.key==='logo'&&/^(data:image\/|https:)/.test(x.value||''))$('#logo').src=x.value;if(x.key==='music')SONG=web(x.value)})})();
 show(tab);
 </script></body></html>
