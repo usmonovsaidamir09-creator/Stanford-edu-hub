@@ -205,8 +205,8 @@ requestAnimationFrame(wave);
 const TG='';
 let actx,talking=false,sr,M,AL;
 let nb,mst;
-function kbSound(down){actx=actx||new AudioContext();actx.resume();const t=actx.currentTime,r=Math.random();
-if(!mst){mst=actx.createGain();mst.gain.value=1.6;const c=actx.createDynamicsCompressor();mst.connect(c).connect(actx.destination);
+function kbSound(down){if(get('snd',true)===false)return;actx=actx||new AudioContext();actx.resume();const t=actx.currentTime,r=Math.random();
+if(!mst){mst=actx.createGain();mst.gain.value=.3;const c=actx.createDynamicsCompressor();mst.connect(c).connect(actx.destination);
  nb=actx.createBuffer(1,actx.sampleRate*.1,actx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.5)}
 const noise=(type,f,q,vol,dur)=>{const s=actx.createBufferSource(),fl=actx.createBiquadFilter(),g=actx.createGain();s.buffer=nb;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(mst);s.start(t);s.stop(t+dur+.02)};
 // "klik": qisqa yuqori chastotali zarba, "tok": pastroq korpus ovozi
@@ -214,8 +214,6 @@ if(down){noise('highpass',3200+r*800,.7,.7,.014);noise('bandpass',420+r*90,.8,.9
 else{noise('highpass',5200,.7,.3,.009);noise('bandpass',620,.8,.3,.035)}
 const o=actx.createOscillator(),h=actx.createGain();o.type='sine';o.frequency.setValueAtTime(down?170+r*30:240,t);o.frequency.exponentialRampToValueAtTime(down?60:120,t+.06);
 h.gain.setValueAtTime(down?.55:.15,t);h.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(h).connect(mst);o.start(t);o.stop(t+.08)}
-document.addEventListener('keydown',e=>{if(!e.repeat&&/INPUT|TEXTAREA/.test(e.target.tagName)&&e.key.length<=10)kbSound(true)});
-document.addEventListener('keyup',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.key.length<=10)kbSound(false)});
 let kdown=false;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.btn,summary');kdown=!!b;if(!b)return;kbSound(true);
 if(b.closest('#car'))return;const r=b.getBoundingClientRect(),z=Math.max(r.width,r.height)*2,i=document.createElement('i');i.className='rip';Object.assign(i.style,{width:z+'px',height:z+'px',left:(e.clientX-r.left-z/2)+'px',top:(e.clientY-r.top-z/2)+'px'});b.appendChild(i);setTimeout(()=>i.remove(),650)});
@@ -237,6 +235,9 @@ act.musdel=async()=>{try{await setSetting('music','');SONG='';if(song){song.paus
 
 const crown='<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px" fill="#ffcc33"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></svg>';
 act.buy=b=>{if(!TG)return alert('Telegram manzili hali kiritilmagan.');window.open('https://t.me/'+TG+'?text='+encodeURIComponent('Salom! Premium olmoqchiman: '+(b.dataset.m||'')+(me?' ('+me.email+')':'')),'_blank','noopener')};
+const sndLabel=()=>get('snd',true)===false?'Tovush: o‘chiq':'Tovush: yoniq';
+act.snd=b=>{set('snd',get('snd',true)===false);b.firstChild.textContent=sndLabel();if(get('snd',true))kbSound(true)};
+$('#music').insertAdjacentHTML('beforebegin',`<button data-a="snd">${sndLabel()}</button>`);
 $('#music').insertAdjacentHTML('beforebegin',`<button data-a="buy" class="main">${crown} Premium olish</button>`);
 pages.Premium=()=>[['1 oy','14 999'],['3 oy','29 999'],['6 oy','59 999'],['12 oy','99 999']].map(([m,p])=>box(`<b>${m}</b><div class="big">${p} so‘m</div><button class="main" data-a="buy" data-m="${m}">${crown} Premium olish</button>`)).join('');
 
