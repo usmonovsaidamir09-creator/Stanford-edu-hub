@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CEFR Speaking demo</title></head>
+<body style="margin:0;background:#fff">
+<div id="cefr-mock"></div>
+<script src="cefr-mock-data.js"></script>
+<script src="cefr-mock.js"></script>
+<script>
+/* DEMO: haqiqiy AI ulanmagan, baho namunaviy. Saytga ulashda grade funksiyasini speaking-ai ga almashtiring. */
+CEFRMock.mount(document.getElementById('cefr-mock'), {
+  grade: async () => JSON.stringify({overall:{cefr:'B2',score75:57,summary:'DEMO natija. Haqiqiy baho AI ulangach chiqadi.'},criteria:{fluency:3,vocabulary:4,grammar:3,task:4},criteria_notes:{fluency:'Demo',vocabulary:'Demo',grammar:'Demo',task:'Demo'},parts:[{part:'Part 1.1',cefr:'B2',comment:'Demo'}],mistakes:[{said:'I am agree',better:'I agree'}],tips:['Demo maslahat']})
+});
+</script></body></html>
