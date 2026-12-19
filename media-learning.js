@@ -1,6 +1,22 @@
 /* Media library: category search, safe embeds, levels, descriptions and learning prompts. */
 (function () {
   let items = [];
+  const featuredPodcasts = [
+    {
+      title: 'Social media and language learning — British Council English Podcast',
+      type: 'Podcast',
+      cefr_level: 'B1–B2',
+      description: 'Rasmiy British Council podkasti. B1–B2 uchun tavsiya (rasmiy CEFR belgisi emas). Tinglab, 3 ta yangi so‘z va qisqa xulosa yozing.',
+      url: 'https://www.youtube.com/watch?v=--NqGw9rfNA'
+    },
+    {
+      title: 'How do you learn to speak a language? — BBC 6 Minute English',
+      type: 'Podcast',
+      cefr_level: 'B1–B2',
+      description: 'BBC Learning English’ning qisqa tinglash mashqi. B1–B2 uchun tavsiya (rasmiy CEFR belgisi emas); transkript va so‘zlarni qayta aytib mashq qiling.',
+      url: 'https://www.youtube.com/watch?v=wkjSBC-_bDA'
+    }
+  ];
 
   function youtubeId(raw) {
     try {
@@ -22,7 +38,7 @@
     const videoId = youtubeId(url);
     let player = '';
     if (videoId) {
-      player = `<iframe class="media-player" src="https://www.youtube-nocookie.com/embed/${esc(videoId)}?cc_load_policy=1&rel=0" title="${esc(item.title || 'Video')}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      player = `<iframe class="media-player" src="https://www.youtube-nocookie.com/embed/${esc(videoId)}?cc_load_policy=1&rel=0" title="${esc(item.title || 'Video')}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><p><a class="btn" href="https://www.youtube.com/watch?v=${esc(videoId)}" target="_blank" rel="noopener">YouTube’da alohida ochish</a></p>`;
     } else if (/\.(mp4|webm|mov)$/.test(path)) {
       player = `<video class="media-player" controls preload="metadata" src="${esc(url)}"></video>`;
     } else if (/\.(mp3|m4a|wav|ogg|aac)$/.test(path)) {
@@ -46,11 +62,15 @@
 
   function filterItems() {
     const category = $('#mediaFilter')?.value || '';
+    const level = $('#mediaLevelFilter')?.value || '';
     const query = ($('#mediaSearch')?.value || '').trim().toLowerCase();
     document.querySelectorAll('[data-media-card]').forEach(card => {
       const cardCategory = card.dataset.category || '';
-      const title = card.dataset.title || '';
-      card.hidden = !!((category && category !== cardCategory) || (query && !title.includes(query)));
+      const cardLevel = card.dataset.level || '';
+      const searchable = `${card.dataset.title || ''} ${card.dataset.description || ''}`;
+      card.hidden = !!((category && category !== cardCategory) ||
+        (level && level !== cardLevel) ||
+        (query && !searchable.includes(query)));
     });
   }
 
@@ -59,16 +79,20 @@
     try { items = [...await db('hub_media'), ...await db('media_items')]; }
     catch { items = []; }
     if (tab !== 'Media') return;
+    const existingVideoIds = new Set(items.map(item => youtubeId(web(item.url || item.media_url || item.link || item.video_url))).filter(Boolean));
+    items.push(...featuredPodcasts.filter(item => !existingVideoIds.has(youtubeId(item.url))));
     if (!items.length) {
       view.innerHTML = box('Katalog hozircha bo‘sh. Admin Movie, Cartoon, Anime yoki Podcast qo‘shishi mumkin.');
       return;
     }
     const categories = [...new Set(items.map(item => String(item.type || item.category || 'Media')))].sort();
+    const levels = ['A1–A2', 'B1–B2', 'C1'];
     view.innerHTML = box(`<h3>Movie · Cartoon · Anime · Podcast</h3>
       <input id="mediaSearch" type="search" placeholder="Nomi bo‘yicha izlash">
       <select id="mediaFilter" aria-label="Media turi"><option value="">Barcha turlar</option>${categories.map(category => `<option value="${esc(category)}">${esc(category)}</option>`).join('')}</select>
-      <p class="mut">Darajangizga mos material tanlang. Video ichida subtitr mavjud bo‘lsa, uni yoqib ko‘ring.</p>`) +
-      items.map(item => `<article class="media-filter-card" data-media-card data-category="${esc(String(item.type || item.category || 'Media'))}" data-title="${esc(String(item.title || item.name || '').toLowerCase())}">${renderItem(item)}</article>`).join('');
+      <select id="mediaLevelFilter" aria-label="CEFR darajasi"><option value="">Barcha darajalar</option>${levels.map(level => `<option value="${esc(level)}">${esc(level)}</option>`).join('')}<option value="unrated">Darajasi belgilanmagan</option></select>
+      <p class="mut">Tur va CEFR darajasi bo‘yicha saralang. Admin qo‘shgan har bir materialga daraja belgilanadi; subtitr bo‘lsa, uni yoqib ko‘ring.</p>`) +
+      items.map(item => `<article class="media-filter-card" data-media-card data-category="${esc(String(item.type || item.category || 'Media'))}" data-level="${esc(String(item.cefr_level || 'unrated'))}" data-title="${esc(String(item.title || item.name || '').toLowerCase())}" data-description="${esc(String(item.description || '').toLowerCase())}">${renderItem(item)}</article>`).join('');
     filterItems();
   };
 
@@ -76,7 +100,7 @@
     if (event.target.id === 'mediaSearch') filterItems();
   });
   document.addEventListener('change', event => {
-    if (event.target.id === 'mediaFilter') filterItems();
+    if (event.target.id === 'mediaFilter' || event.target.id === 'mediaLevelFilter') filterItems();
   });
 
   act.media = async button => {
