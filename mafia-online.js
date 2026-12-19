@@ -14,9 +14,29 @@
     previousShow(name);
   };
 
+  function offlineGamesPage() {
+    return box(`<h3>Mafia · bitta telefonda</h3>
+      <details><summary>Qanday o‘ynaladi?</summary><ol>
+        <li>Har bir o‘yinchi uchun alohida ism yozing; kamida 4 kishi kerak.</li>
+        <li>Telefonni navbat bilan oling. Har kim faqat o‘z rolini ko‘rib, keyin yashiradi.</li>
+        <li>Tunda Mafia nishon tanlaydi; Doktor bir kishini saqlaydi; Detektiv gumondorni tekshiradi.</li>
+        <li>Kunduzi hamma muhokama qilib ovoz beradi. Shahar barcha Mafia a’zolarini topsa yutadi.</li>
+      </ol><p>Rollar telefonda navbat bilan ko‘rsatiladi. Boshqalar ekranga qaramasin.</p></details>
+      <label>O‘yinchilar ismi · har qatorda bittadan<textarea id="names" rows="5">Ali\nVali\nMadina\nAziza\nSardor\nLola</textarea></label>
+      ${btn('mstart','Mafia o‘yinini boshlash','main')}`) +
+      box(`<h3>Alias / Taboo · ikki jamoa</h3>
+      <details><summary>Qanday o‘ynaladi?</summary><ol>
+        <li>O‘yinchilarni 2 jamoaga bo‘ling. Bir jamoa navbat bilan tushuntiradi.</li>
+        <li>So‘zni inglizcha izohlang; kartadagi taqiqlangan so‘zlarni va uning tarjimasini aytmang.</li>
+        <li>Jamoangiz topsa “Topildi +1”ni bosing; bilmasangiz “O‘tkazish −1”.</li>
+        <li>Har navbat 1 daqiqa. Jamoalar almashadi; 20 ballga birinchi yetgan jamoa yutadi.</li>
+      </ol><p>Yangi so‘zlarni yozib boring va keyin gaplarda ishlatib ko‘ring.</p></details>
+      ${btn('astart','Alias o‘yinini boshlash','main')}`);
+  }
+
   pages['O‘yinlar'] = () =>
-    box(`<h3>Mafia</h3><p>Bir telefonda offline yoki har kim o‘z qurilmasidan online o‘ynang.</p><div class="row">${btn('mafiaOffline','Offline · bitta telefon','main')}${btn('mafiaOnline','Online · bir nechta telefon')}</div>`) +
-    box(`<h3>Alias / Taboo</h3><p>So‘z topish o‘yini offline ishlaydi.</p>${btn('mafiaOffline','Offline o‘yinlarni ochish')}`);
+    box(`<h3>Mafia</h3><p>Yashirin rollar bilan muhokama va ovoz berish o‘yini.</p><details><summary>Qisqa qoida</summary><p>Kamida 4 kishi. Mafia tunda nishon tanlaydi, kunduzi hamma gumonini aytib ovoz beradi. Shaharning maqsadi Mafia’ni topish.</p></details><div class="row">${btn('mafiaOffline','Offline · bitta telefon','main')}${btn('mafiaOnline','Online · alohida telefonlar')}</div>`) +
+    box(`<h3>Alias / Taboo</h3><p>Inglizcha ta’riflab, jamoangizga so‘zni topdiring. Ikki jamoa, bir daqiqalik navbatlar.</p><details><summary>Qisqa qoida</summary><p>So‘zning o‘zini va taqiqlangan so‘zlarni aytmang. To‘g‘ri javob uchun +1, o‘tkazib yuborish uchun −1. Birinchi bo‘lib 20 ball yig‘gan jamoa yutadi.</p></details>${btn('mafiaOffline','Offline o‘yinlarni ochish','main')}`);
 
   function entryPage(message = '') {
     stopRoomPolling();
@@ -87,7 +107,7 @@
   act.mafiaMenu = () => show('O‘yinlar');
   act.mafiaOffline = () => {
     stopRoomPolling();
-    view.innerHTML = box(`<div class="row">${btn('mafiaMenu','← O‘yinlar')}</div>`) + originalGamesPage();
+    view.innerHTML = box(`<div class="row">${btn('mafiaMenu','← O‘yinlar')}</div>`) + offlineGamesPage();
   };
 
   act.mafiaCreate = async button => {

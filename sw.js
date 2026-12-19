@@ -1,5 +1,8 @@
-const CACHE = 'stanford-edu-hub-shell-v1';
-const CORE = ['./', './index.html', './cefr-mock.js', './cefr-mock-data.js'];
+const CACHE = 'stanford-edu-hub-shell-v2';
+const CORE = [
+  './', './index.html', './cefr-mock.js?v=3', './cefr-mock-data.js?v=3', './mobile.css?v=1',
+  './site-overrides.js?v=1', './mafia-online.js?v=2', './live-room.js?v=1', './media-learning.js?v=1'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));

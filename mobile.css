@@ -47,3 +47,25 @@ button:focus-visible, .btn:focus-visible, summary:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+.live-player-list { padding-left: 24px; }
+.live-player-list li { padding: 5px 0; }
+.live-presence { float: right; opacity: .65; font-size: .85em; }
+.live-presence.online { color: var(--green); opacity: 1; }
+.live-messages { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: 8px; border: 1px solid var(--line); border-radius: 14px; }
+.live-message { padding: 9px 10px; margin: 5px 0; border-radius: 12px; background: var(--bg); overflow-wrap: anywhere; }
+.live-message-time { float: right; opacity: .6; font-size: .8em; }
+.live-meeting { width: 100%; overflow: hidden; border-radius: 16px; background: #000; }
+.live-meeting iframe { display: block; width: 100%; height: 500px; border: 0; }
+.media-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000; }
+video.media-player { object-fit: contain; }
+.media-audio { display: block; width: 100%; margin: 12px 0; }
+.media-tag { display: inline-block; padding: 3px 10px; border-radius: 99px; background: var(--green); color: #fff; font-size: .85em; }
+.media-filter-card[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+  .live-player-list li { padding: 8px 0; }
+  .live-presence { display: block; float: none; }
+  .live-messages { max-height: 250px; }
+  .live-meeting iframe { height: min(62vh, 440px); min-height: 320px; }
+}
