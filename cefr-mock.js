@@ -11,22 +11,22 @@
   ];
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const CSS = `
-.cm{background:var(--bg);border-radius:16px;--bg:#fff;--fg:#1c1c1e;--mut:#6b7280;--line:#e5e7eb;--card:#f8fafc;--acc:#2563eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;color:var(--fg);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:16px}
-@media(prefers-color-scheme:dark){.cm{--bg:#111827;--fg:#f3f4f6;--mut:#9ca3af;--line:#374151;--card:#1f2937;--acc:#60a5fa}}
-.cm *{box-sizing:border-box}.cm h2{margin:0 0 4px;font-size:22px}.cm h3{margin:14px 0 6px;font-size:17px}.cm .mut{color:var(--mut);font-size:14px}
-.cm .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:12px 0}
-.cm button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 14px;cursor:pointer}
-.cm button:hover{border-color:var(--acc)}.cm button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
-.cm button.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.cm button:disabled{opacity:.5;cursor:default}
-.cm .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cm .box{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
-.cm .q{font-size:20px;font-weight:600;margin:6px 0}.cm .pics{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.cm .pics img{flex:1 1 260px;max-width:100%;border-radius:12px}
-.cm .badge{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:700;color:#fff}.cm .b-prep{background:var(--warn)}.cm .b-speak{background:var(--bad)}.cm .b-info{background:var(--acc)}
-.cm .timer{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}.cm .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.cm .bar>i{display:block;height:100%;background:var(--acc);width:0}
+.cm{--mut:#7a6a6c;color:inherit;max-width:860px;margin:0 auto}
+@media(prefers-color-scheme:dark){.cm{--mut:#b8a8aa}}
+.cm h2{margin:0 0 4px;font-size:1.5rem;font-weight:900;color:var(--red)}.cm h3{margin:14px 0 6px;font-size:1.1rem}.cm .mut{color:var(--mut);font-size:.9rem}
+.cm .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:12px 0}.cm .grid button{width:100%}
+.cm .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cm .full{width:100%}
+.cm .q{font-size:1.3rem;font-weight:800;margin:6px 0}.cm .pics{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.cm .pics img{flex:1 1 260px;max-width:100%;border-radius:18px}
+.cm .badge{display:inline-block;padding:3px 14px;border-radius:99px;font-size:.8rem;font-weight:900;letter-spacing:.06em;color:#fff}.cm .b-prep{background:#d97706}.cm .b-speak{background:var(--red)}.cm .b-info{background:var(--green)}
+.cm .timer{font-size:3.5rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;color:var(--green);margin:6px 0}
+.cm .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.cm .bar>i{display:block;height:100%;background:linear-gradient(var(--red),#8c0b13);width:0}
 .cm table.pc{width:100%;border-collapse:collapse;table-layout:fixed}.cm table.pc th,.cm table.pc td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}.cm table.pc ul{margin:0;padding-left:18px}
-.cm textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--fg);font:inherit}
-.cm .live{min-height:24px;color:var(--mut);font-size:14px;font-style:italic;margin-top:8px}
-.cm .big{font-size:44px;font-weight:800}.cm .crit{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;margin:6px 0}
-.cm mark{background:rgba(220,38,38,.28);color:inherit;border-radius:4px;padding:0 2px}.cm .chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--line);margin-right:6px}.cm .err{border-left:3px solid var(--bad);padding:4px 10px;margin:8px 0}.cm .up{border-left:3px solid var(--ok);padding:4px 10px;margin:8px 0}.cm .stat{display:flex;gap:16px;flex-wrap:wrap}.cm .stat div{flex:1 1 110px;text-align:center}.cm .stat b{display:block;font-size:22px}.cm .notice{text-align:center;padding:28px 12px}.cm .notice .timer{color:var(--warn)}`;
+.cm textarea{min-height:90px}.cm .live{min-height:24px;color:var(--mut);font-size:.9rem;font-style:italic;margin-top:8px}
+.cm .big{font-size:2.6rem;font-weight:900;color:var(--green)}.cm .crit{display:grid;grid-template-columns:140px 1fr 44px;gap:8px;align-items:center;margin:6px 0}
+.cm mark{background:rgba(217,31,43,.28);color:inherit;border-radius:4px;padding:0 2px}.cm .chip{display:inline-block;font-size:.75rem;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--line);margin-right:6px}
+.cm .err{border-left:3px solid var(--red);padding:4px 10px;margin:8px 0}.cm .up{border-left:3px solid var(--green);padding:4px 10px;margin:8px 0}
+.cm .stat{display:flex;gap:16px;flex-wrap:wrap}.cm .stat div{flex:1 1 110px;text-align:center}.cm .stat b{display:block;font-size:1.4rem}
+.cm .notice{text-align:center;padding:28px 12px}.cm .notice .timer{color:#d97706}`;
 
   function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   let actx;
@@ -82,21 +82,25 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
     return JSON.parse(t.slice(a, b + 1));
   }
 
+  let activeStop = null;
   function mount(root, opts) {
+    if (activeStop) activeStop();
     opts = opts || {};
     if (!document.getElementById('cm-css')) { const s = h('style'); s.id = 'cm-css'; s.textContent = CSS; document.head.appendChild(s); }
     const MOCKS = window.CEFR_MOCKS || [];
     const wrap = h('div', 'cm'); root.innerHTML = ''; root.appendChild(wrap);
-    let selMock = 1, run = 0;
+    let selMock = 1, run = 0, curRec = null, curOn = false;
+    const stopRec = () => { curOn = false; try { curRec && curRec.stop(); } catch (e) { } curRec = null; };
+    activeStop = () => { run++; stopRec(); };
 
     function menu() {
       run++; wrap.innerHTML = '';
       wrap.append(h('h2', '', 'CEFR Speaking testlari'), h('div', 'mut', 'Testni tanlang, so\'ng qismni tanlang. Javoblar ko\'rsatilmaydi, test tugagach AI baholaydi.'));
       const grid = h('div', 'grid');
-      MOCKS.forEach(m => { const b = h('button', m.id === selMock ? 'sel' : '', 'Test ' + m.id); b.onclick = () => { selMock = m.id; menu(); }; grid.appendChild(b); });
+      MOCKS.forEach(m => { const b = h('button', m.id === selMock ? 'on' : '', 'Test ' + m.id); b.onclick = () => { selMock = m.id; menu(); }; grid.appendChild(b); });
       wrap.appendChild(grid);
       const box = h('div', 'box'); box.appendChild(h('h3', '', 'Test ' + selMock));
-      const full = h('button', 'pri', 'To\'liq test (Part 1.1 → 3)'); full.style.width = '100%';
+      const full = h('button', 'main full', 'To\'liq test (Part 1.1 → 3)');
       full.onclick = () => intro(['p11', 'p12', 'p2', 'p3']); box.appendChild(full);
       const row = h('div', 'row');
       PARTS.forEach(p => { const b = h('button', '', p.label); b.title = p.info; b.onclick = () => intro([p.key]); row.appendChild(b); });
@@ -116,8 +120,9 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
         'Mikrofonga ruxsat bering va tinch joyda o\'tiring. Test tugagach javoblaringiz CEFR bo\'yicha baholanadi.'
       ].forEach(t => box.appendChild(h('p', '', '• ' + t)));
       wrap.appendChild(box);
+      if (opts.canGrade && !opts.canGrade()) wrap.appendChild(h('div', 'box', '⚠ Baholash uchun avval tepadagi "Google orqali kirish" tugmasi bilan kiring. Kirmasangiz ham testni topshirish mumkin, lekin baho chiqmaydi.'));
       const row = h('div', 'row');
-      const st = h('button', 'pri', 'Testni boshlash'); st.onclick = () => start(steps, parts);
+      const st = h('button', 'main', 'Testni boshlash'); st.onclick = () => start(steps, parts);
       const back = h('button', '', 'Orqaga'); back.onclick = menu; row.append(st, back); wrap.appendChild(row);
     }
 
@@ -130,7 +135,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
       nb.append(h('span', 'badge b-info', 'DIQQAT'), h('h2', '', 'Avval tayyorgarlik vaqti beriladi, keyin test boshlanadi'));
       const nt = h('div', 'timer', '3'); nb.appendChild(nt); wrap.appendChild(nb);
       beep(660, 0.15);
-      for (let i = 3; i > 0; i--) { nt.textContent = i; await sleep(1000); if (!alive()) return; }
+      for (let i = 3; i > 0; i--) { nt.textContent = i; await sleep(1000); if (!alive() || !wrap.isConnected) return; }
 
       const items = [];
       for (let si = 0; si < steps.length; si++) {
@@ -161,7 +166,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
             timer.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
             fill.style.width = (100 - 100 * (end - Date.now()) / (sec * 1000)) + '%';
             if (onTick) onTick(left);
-            if (left <= 0) return; await sleep(200); if (!alive()) throw 0;
+            if (left <= 0) return; await sleep(200); if (!alive() || !wrap.isConnected) throw 0;
           }
         }
         try {
@@ -171,26 +176,27 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
           beep(880, 0.3);
           // 2) GAPIRISH
           badge.className = 'badge b-speak'; badge.textContent = 'SPEAK NOW';
-          let acc = '', fin = '', rec = null, on = true;
+          let acc = '', fin = '', rec = null, denied = false;
+          curOn = true;
           if (SR) {
             try {
-              rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+              rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; curRec = rec;
               rec.onresult = e => { let f = '', t = ''; for (let i = 0; i < e.results.length; i++) { (e.results[i].isFinal ? (f += e.results[i][0].transcript + ' ') : (t += e.results[i][0].transcript)); } fin = f; live.textContent = (acc + f + t).slice(-160); };
-              rec.onend = () => { acc += fin; fin = ''; if (on) { try { rec.start(); } catch (e) { } } };
-              rec.onerror = () => { };
+              rec.onend = () => { acc += fin; fin = ''; if (curOn && rec === curRec) { try { rec.start(); } catch (e) { } } };
+              rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { denied = true; curOn = false; live.textContent = 'Mikrofonga ruxsat berilmadi. Javobni yozib kiriting.'; ta.style.display = 'block'; } };
               rec.start(); live.textContent = 'Yozib olinmoqda...';
             } catch (e) { rec = null; }
           }
           if (!rec) { ta.style.display = 'block'; ta.focus(); }
           const t0 = Date.now();
           await countdown(st.speak, null);
-          on = false; if (rec) { try { rec.stop(); } catch (e) { } }
+          stopRec();
           beep(520, 0.4);
           await sleep(500); if (!alive()) return;
-          const answer = (rec ? (acc + fin) : ta.value).replace(/\s+/g, ' ').trim();
+          const answer = ((rec && !denied) ? (acc + fin) : ta.value).replace(/\s+/g, ' ').trim();
           const q = st.card ? 'Discuss: ' + st.card.topic + ' | FOR: ' + st.card.for.join('; ') + ' | AGAINST: ' + st.card.against.join('; ') : st.prompt.join(' ');
           items.push({ part: st.part, question: q, seconds: Math.round((Date.now() - t0) / 1000), limit: st.speak, answer });
-        } catch (e) { if (e === 0) return; throw e; }
+        } catch (e) { stopRec(); if (e === 0) return; throw e; }
       }
       if (!alive()) return;
       await grade(my, parts, items);
@@ -201,7 +207,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
       let last;
       for (let t = 0; t < 3; t++) {
         try { return parseJSON(await opts.grade(prompt)); }
-        catch (e) { last = e; await sleepMs(3000 * (t + 1)); }
+        catch (e) { last = e; if (e && e.fatal) throw e; await sleepMs(3000 * (t + 1)); }
       }
       throw last;
     }
@@ -265,7 +271,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
       const tr = h('div', 'box'); tr.appendChild(h('h3', '', 'Sizning javoblaringiz'));
       items.forEach(it => tr.append(h('div', 'mut', it.part + ' · ' + it.question.slice(0, 140)), h('p', '', it.answer || '(javob yo\'q)')));
       wrap.appendChild(tr);
-      const row = h('div', 'row'); const again = h('button', 'pri', 'Boshqa test'); again.onclick = menu; row.appendChild(again); wrap.appendChild(row);
+      const row = h('div', 'row'); const again = h('button', 'main', 'Boshqa test'); again.onclick = menu; row.appendChild(again); wrap.appendChild(row);
     }
 
     function marked(text, errors) {
@@ -322,9 +328,9 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
       const tips = []; results.forEach(p => (p.tips || []).forEach(t => { if (tips.length < 6 && !tips.includes(t)) tips.push(t); }));
       if (tips.length) { const tb = h('div', 'box'); tb.appendChild(h('h3', '', 'Maslahatlar')); tips.forEach(t => tb.appendChild(h('p', '', '• ' + t))); wrap.appendChild(tb); }
       wrap.appendChild(h('p', 'mut', 'Bu AI taxmini baho. Talaffuz matndan baholanmaydi, ovozni matnga o\'girish ham xato qilishi mumkin. Rasmiy imtihon natijasi emas.'));
-      const row = h('div', 'row'); const again = h('button', 'pri', 'Boshqa test'); again.onclick = menu; row.appendChild(again); wrap.appendChild(row);
+      const row = h('div', 'row'); const again = h('button', 'main', 'Boshqa test'); again.onclick = menu; row.appendChild(again); wrap.appendChild(row);
     }
     menu();
   }
-  window.CEFRMock = { mount, _gradingPrompt: gradingPrompt, _buildSteps: buildSteps, _parse: parseJSON };
+  window.CEFRMock = { mount, stop: () => { if (activeStop) activeStop(); }, _gradingPrompt: gradingPrompt, _buildSteps: buildSteps, _parse: parseJSON };
 })();
