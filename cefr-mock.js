@@ -89,6 +89,14 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
     if (!document.getElementById('cm-css')) { const s = h('style'); s.id = 'cm-css'; s.textContent = CSS; document.head.appendChild(s); }
     const MOCKS = window.CEFR_MOCKS || [];
     const wrap = h('div', 'cm'); root.innerHTML = ''; root.appendChild(wrap);
+    function pic(src) {
+      const im = h('img'); im.alt = 'Speaking picture';
+      const tries = [src, 'cefr-img/' + src]; if (opts.imgBase) tries.push(opts.imgBase + src);
+      const v = opts.v ? '?v=' + opts.v : ''; let i = 0;
+      const go = () => { im.src = tries[i] + (/^https?:/.test(tries[i]) ? '' : v); };
+      im.onerror = () => { if (++i < tries.length) go(); };
+      go(); return im;
+    }
     let selMock = 1, run = 0, curRec = null, curOn = false;
     const stopRec = () => { curOn = false; try { curRec && curRec.stop(); } catch (e) { } curRec = null; };
     activeStop = () => { run++; stopRec(); };
@@ -144,7 +152,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
         const head = h('div', 'mut', st.part + (st.n ? ` · savol ${st.n}/${st.total}` : '') + ` · umumiy ${si + 1}/${steps.length}`);
         const badge = h('span', 'badge b-prep', 'PREPARATION');
         const box = h('div', 'box');
-        if (st.pics) { const p = h('div', 'pics'); st.pics.forEach(src => { const im = h('img'); im.src = src; im.alt = 'Speaking picture'; p.appendChild(im); }); box.appendChild(p); }
+        if (st.pics) { const p = h('div', 'pics'); st.pics.forEach(src => p.appendChild(pic(src))); box.appendChild(p); }
         if (st.card) {
           box.appendChild(h('div', 'q', st.card.topic));
           const tb = h('table', 'pc'); const trh = h('tr'); trh.append(h('th', '', 'FOR'), h('th', '', 'AGAINST')); tb.appendChild(trh);
