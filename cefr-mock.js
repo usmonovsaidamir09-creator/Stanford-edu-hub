@@ -213,9 +213,9 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
     const sleepMs = ms => new Promise(r => setTimeout(r, ms));
     async function callGrade(prompt) {
       let last;
-      for (let t = 0; t < 3; t++) {
+      for (let t = 0; t < 2; t++) {
         try { return parseJSON(await opts.grade(prompt)); }
-        catch (e) { last = e; if (e && e.fatal) throw e; await sleepMs(3000 * (t + 1)); }
+        catch (e) { last = e; if (e && e.fatal) throw e; if (t === 0) await sleepMs(2000); }
       }
       throw last;
     }
@@ -259,7 +259,11 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
         try {
           const part = its.every(i => !i.answer) ? emptyPart(its) : cleanPart(await callGrade(gradingPrompt(nm, its)), its);
           part.name = nm; results.push(part);
-        } catch (e) { if (my !== run) return; showFail(items, String(e && e.message || e)); return; }
+        } catch (e) {
+          if (my !== run) return;
+          showFail(items, String(e && e.message || e), () => grade(my, parts, items));
+          return;
+        }
         if (my !== run) return;
       }
       let wsum = 0, ssum = 0; const crit = { fluency: 0, vocabulary: 0, grammar: 0, task: 0 };
@@ -271,15 +275,17 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
       showResult(overall, results);
     }
 
-    function showFail(items, err) {
+    function showFail(items, err, retry) {
       wrap.innerHTML = '';
       wrap.appendChild(h('h2', '', 'Natija · Test ' + selMock));
-      const b = h('div', 'box'); b.append(h('p', '', 'Baholab bo\'lmadi: ' + err), h('p', 'mut', 'AI band bo\'lishi mumkin. Javoblaringiz pastda saqlangan, bir ozdan keyin qayta urinib ko\'ring.'));
+      const b = h('div', 'box'); b.append(h('p', '', 'Baholab bo\'lmadi: ' + err), h('p', 'mut', 'Javoblaringiz saqlandi. Internet yoki AI xizmatini tekshirib, qayta urinib ko\'ring.'));
       wrap.appendChild(b);
       const tr = h('div', 'box'); tr.appendChild(h('h3', '', 'Sizning javoblaringiz'));
       items.forEach(it => tr.append(h('div', 'mut', it.part + ' · ' + it.question.slice(0, 140)), h('p', '', it.answer || '(javob yo\'q)')));
       wrap.appendChild(tr);
-      const row = h('div', 'row'); const again = h('button', 'main', 'Boshqa test'); again.onclick = menu; row.appendChild(again); wrap.appendChild(row);
+      const row = h('div', 'row');
+      if (retry) { const again = h('button', 'main', 'Qayta baholash'); again.onclick = retry; row.appendChild(again); }
+      const menuButton = h('button', '', 'Boshqa test'); menuButton.onclick = menu; row.appendChild(menuButton); wrap.appendChild(row);
     }
 
     function marked(text, errors) {

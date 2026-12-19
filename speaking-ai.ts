@@ -72,15 +72,28 @@ Deno.serve(async (req) => {
     : { temperature: 0.8, maxOutputTokens: 1000 };
 
   const models = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+  const deadline = Date.now() + 45000;
   let r: Response = new Response(null, { status: 503 });
   for (const m of models) {
     for (let i = 0; i < 2; i++) {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": Deno.env.get("GEMINI_API_KEY") ?? "" },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: msgs, generationConfig }),
-      });
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) return json({ error: "AI javobi kechikdi. Qayta urinib ko'ring" }, 504);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), Math.min(12000, remaining));
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": Deno.env.get("GEMINI_API_KEY") ?? "" },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: msgs, generationConfig }),
+          signal: controller.signal,
+        });
+      } catch {
+        r = new Response(null, { status: 503 });
+      } finally {
+        clearTimeout(timeout);
+      }
       if (r.status !== 503 && r.status !== 429) break;
+      if (Date.now() + 800 >= deadline) return json({ error: "AI javobi kechikdi. Qayta urinib ko'ring" }, 504);
       await new Promise((ok) => setTimeout(ok, 800));
     }
     if (r.status !== 503 && r.status !== 429) break;

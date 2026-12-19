@@ -1,0 +1,49 @@
+/* Mobile layout and touch fixes for Stanford EDU Hub */
+* { -webkit-tap-highlight-color: transparent; }
+button, .btn, summary { touch-action: manipulation; }
+button:focus-visible, .btn:focus-visible, summary:focus-visible {
+  outline: 3px solid #f0b429;
+  outline-offset: 2px;
+}
+
+/* The large translucent circle in the phone screenshot is the custom ripple. */
+.rip { display: none !important; }
+
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  header { gap: 8px; padding: 12px; }
+  #logo { width: 58px; height: 58px; }
+  header .grow { min-width: 0; flex: 1 1 calc(100% - 70px); }
+  header h1 { font-size: clamp(1.25rem, 6vw, 1.6rem); line-height: 1.2; }
+  header i { display: block; font-size: .86rem; line-height: 1.35; }
+  header > button { flex: 1 1 calc(50% - 8px); min-height: 44px; padding: 8px 12px; white-space: normal; }
+  #corner { order: 3; width: 100%; margin-left: 0; }
+  #corner button { flex: 1 1 auto; min-height: 44px; }
+
+  main { padding: 10px 12px; }
+  #nav {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    gap: 4px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  #nav > button { flex: 0 0 auto; min-height: 44px; padding-inline: 12px; }
+  button:active { transform: none !important; }
+  #view { min-width: 0; }
+  .box { padding: 15px; margin: 10px 0; border-radius: 20px; }
+  .row { gap: 8px; }
+  .row > button, .row > .btn { min-height: 44px; white-space: normal; }
+  input, select, textarea { font-size: 16px; }
+  #car { max-width: 100%; }
+  .cm .pics img { flex-basis: 100%; }
+  .cm .timer { font-size: clamp(2.4rem, 12vw, 3.5rem); }
+  .cm .crit { grid-template-columns: minmax(82px, 105px) minmax(0, 1fr) 42px; gap: 6px; }
+  .cm table.pc { display: block; max-width: 100%; overflow-x: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
