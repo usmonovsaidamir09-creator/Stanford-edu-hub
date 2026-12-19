@@ -1,4 +1,4 @@
-/* CEFR Speaking mock savollari (javoblarsiz). Rasmlar: cefr-img/ papkasida. */
+/* CEFR Speaking mock savollari (javoblarsiz). Rasmlar:  papkasida. */
 window.CEFR_MOCKS=[
  {
   "id": 1,
@@ -9,7 +9,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m1-p12-1.jpg"
+    "m1-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -18,7 +18,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m1-p2.jpg",
+   "pic": "m1-p2.jpg",
    "qs": [
     "Tell me about a time when you pursued an ambitious goal.",
     "How did this experience change your understanding of ambition?",
@@ -48,7 +48,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m2-p12-1.jpg"
+    "m2-p12-1.jpg"
    ],
    "qs": [
     "What can you see in these pictures?",
@@ -57,7 +57,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m2-p2.jpg",
+   "pic": "m2-p2.jpg",
    "qs": [
     "Tell me about something you did in your life that was a success.",
     "How did this success impact your life and the people around you?",
@@ -87,7 +87,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m3-p12-1.jpg"
+    "m3-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -96,7 +96,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m3-p2.jpg",
+   "pic": "m3-p2.jpg",
    "qs": [
     "Describe the time when you tried to do something but failed.",
     "How did you feel about the situation?",
@@ -126,7 +126,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m4-p12-1.jpg"
+    "m4-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -135,7 +135,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m4-p2.jpg",
+   "pic": "m4-p2.jpg",
    "qs": [
     "Describe an achievement that you consider a personal success.",
     "How did this success influence your approach to future goals?",
@@ -165,7 +165,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m5-p12-1.jpg"
+    "m5-p12-1.jpg"
    ],
    "qs": [
     "What can you see in these pictures?",
@@ -174,7 +174,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m5-p2.jpg",
+   "pic": "m5-p2.jpg",
    "qs": [
     "Describe a book that seriously impact you.",
     "How did the book make you feel when you first read it?",
@@ -204,8 +204,8 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m6-p12-1.jpg",
-    "cefr-img/m6-p12-2.jpg"
+    "m6-p12-1.jpg",
+    "m6-p12-2.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -214,7 +214,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m6-p2.jpg",
+   "pic": "m6-p2.jpg",
    "qs": [
     "Describe a cultural or family tradition that you celebrate.",
     "How does this tradition bring your family closer together?",
@@ -244,7 +244,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m7-p12-1.jpg"
+    "m7-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -253,7 +253,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m7-p2.jpg",
+   "pic": "m7-p2.jpg",
    "qs": [
     "Describe a time in your life when you experienced a significant change.",
     "How has this change affected your personal growth or outlook on life?",
@@ -283,7 +283,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m8-p12-1.jpg"
+    "m8-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -292,7 +292,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m8-p2.jpg",
+   "pic": "m8-p2.jpg",
    "qs": [
     "Describe the time when you felt happy about something.",
     "Why do you think it was a significant event for you?",
@@ -322,7 +322,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m9-p12-1.jpg"
+    "m9-p12-1.jpg"
    ],
    "qs": [
     "What can you see in these pictures?",
@@ -331,7 +331,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m9-p2.jpg",
+   "pic": "m9-p2.jpg",
    "qs": [
     "Tell me about the time when you shared a secret with another person.",
     "How did you feel after sharing it?",
@@ -361,7 +361,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m10-p12-1.jpg"
+    "m10-p12-1.jpg"
    ],
    "qs": [
     "Describe these two images.",
@@ -370,7 +370,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m10-p2.jpg",
+   "pic": "m10-p2.jpg",
    "qs": [
     "Tell me about a time when you disagreed with someone.",
     "How did you handle the disagreement?",
@@ -400,7 +400,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m11-p12-1.jpg"
+    "m11-p12-1.jpg"
    ],
    "qs": [
     "Describe these pictures.",
@@ -409,7 +409,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m11-p2.jpg",
+   "pic": "m11-p2.jpg",
    "qs": [
     "Share an experience where trust played a key role in your relationship with someone.",
     "How did this experience influence your perspective on building and maintaining trust?",
@@ -439,7 +439,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m12-p12-1.jpg"
+    "m12-p12-1.jpg"
    ],
    "qs": [
     "Describe these two images.",
@@ -448,7 +448,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m12-p2.jpg",
+   "pic": "m12-p2.jpg",
    "qs": [
     "Tell me when you argued with someone What was the argument about, and who was involved?",
     "How did you feel during the argument?",
@@ -478,7 +478,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m13-p12-1.jpg"
+    "m13-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -487,7 +487,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m13-p2.jpg",
+   "pic": "m13-p2.jpg",
    "qs": [
     "Describe a moment in your life when you felt genuinely happy.",
     "What do you think contributes the most to your happiness?",
@@ -517,8 +517,8 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m14-p12-1.jpg",
-    "cefr-img/m14-p12-2.jpg"
+    "m14-p12-1.jpg",
+    "m14-p12-2.jpg"
    ],
    "qs": [
     "What can you see in these pictures?",
@@ -527,7 +527,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m14-p2.jpg",
+   "pic": "m14-p2.jpg",
    "qs": [
     "Tell me about a time when you took on a significant responsibility.",
     "How has this experience shaped your views on what it means to be responsible?",
@@ -557,7 +557,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m15-p12-1.jpg"
+    "m15-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -566,7 +566,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m15-p2.jpg",
+   "pic": "m15-p2.jpg",
    "qs": [
     "Tell me about a time when you noticed or experienced inequality.",
     "How did this situation affect your understanding of fairness and justice?",
@@ -596,7 +596,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m16-p12-1.jpg"
+    "m16-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -605,7 +605,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m16-p2.jpg",
+   "pic": "m16-p2.jpg",
    "qs": [
     "Describe time when you did a project?",
     "How do you handle this?",
@@ -635,7 +635,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m17-p12-1.jpg"
+    "m17-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -644,7 +644,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m17-p2.jpg",
+   "pic": "m17-p2.jpg",
    "qs": [
     "Can you describe a time when you had to act courageously?",
     "What do you think gives people the strength to face their fears?",
@@ -674,7 +674,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m18-p12-1.jpg"
+    "m18-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -683,7 +683,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m18-p2.jpg",
+   "pic": "m18-p2.jpg",
    "qs": [
     "Can you describe a situation where you had to manage your time efficiently?",
     "Why do you think time management is such a valuable skill?",
@@ -713,7 +713,7 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m19-p12-1.jpg"
+    "m19-p12-1.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -722,7 +722,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m19-p2.jpg",
+   "pic": "m19-p2.jpg",
    "qs": [
     "Can you describe a teacher who inspired you?",
     "Why do you think education is important for personal growth?",
@@ -752,8 +752,8 @@ window.CEFR_MOCKS=[
   ],
   "p12": {
    "pics": [
-    "cefr-img/m20-p12-1.jpg",
-    "cefr-img/m20-p12-2.jpg"
+    "m20-p12-1.jpg",
+    "m20-p12-2.jpg"
    ],
    "qs": [
     "What do you see in these pictures?",
@@ -762,7 +762,7 @@ window.CEFR_MOCKS=[
    ]
   },
   "p2": {
-   "pic": "cefr-img/m20-p2.jpg",
+   "pic": "m20-p2.jpg",
    "qs": [
     "Describe an unforgettable learning experience you have had.",
     "What motivates to learn new things?",
