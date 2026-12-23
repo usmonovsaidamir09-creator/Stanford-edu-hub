@@ -1,7 +1,7 @@
-const CACHE = 'stanford-edu-hub-shell-v3';
+const CACHE = 'stanford-edu-hub-shell-v5';
 const CORE = [
   './', './index.html', './cefr-mock.js?v=3', './cefr-mock-data.js?v=3', './mobile.css?v=1',
-  './site-overrides.js?v=1', './mafia-online.js?v=2', './live-room.js?v=1', './media-learning.js?v=2'
+  './site-overrides.js?v=1', './mafia-online.js?v=4', './live-room.js?v=1', './media-learning.js?v=2'
 ];
 
 self.addEventListener('install', event => {
